@@ -11,7 +11,7 @@ def _fetch_weather(url):
     res = None
     for attempt in range(3):
         try:
-            res = requests.get(url, timeout = 10)
+            res = requests.get(url, timeout = 20)
             print(f"Weather API HTTP {res.status_code} (attempt {attempt + 1}/3)")
             if res.status_code == 200:
                 return res
@@ -136,7 +136,7 @@ def generate_weekly_comprehensive_report(location_name):
             f"temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,uv_index_max"
             f"&timezone=Asia%2FTaipei"
         )
-        res = requests.get(weather_url, timeout=20)
+        res = _fetch_weather(weather_url)
         if res.status_code == 200:
             daily_data = res.json().get("daily", {})
     except Exception as e:
@@ -195,6 +195,8 @@ def generate_weekly_comprehensive_report(location_name):
         )
         days_text.append(day_block)
 
+    if not days_text:
+        return None
     forecast_content = "\n\n".join(days_text) if days_text else "暫時無法取得完整一週預報。"
     joke = get_random_joke()
 
@@ -233,6 +235,9 @@ def main():
         loc = t["locationName"]
         
         msg = generate_weekly_comprehensive_report(loc)
+        if not msg:
+            print("Message is empty, skip push")
+            continue
         code = send_line_push(gid, msg)
         print(f"推播給 [{loc}] ({gid}) -> HTTP {code}")
         time.sleep(2)  # 間隔防 429
