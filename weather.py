@@ -6,10 +6,25 @@ import re
 import time
 import datetime
 
+
+def _fetch_weather(url):
+    res = None
+    for attempt in range(3):
+        try:
+            res = requests.get(url, timeout = 10)
+            print(f"Weather API HTTP {res.status_code} (attempt {attempt + 1}/3)")
+            if res.status_code == 200:
+                return res
+        except Exception as e:
+            print(f"Weather API request failed (attempt {attempt + 1}/3): {e}")
+        if attempt < 2:
+            time.sleep(5)
+    return res
+
 # ==========================================
 # 1. 金鑰與試算表設定
 # ==========================================
-LINE_TOKEN = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN") or "M5dOcrWbmJCxMX6lDyXJbU5S/h51skZreDIa0gCmhpcchuBlzL2nXkBHU0eAaiPW4CZDHJfzhQ+l5RfGBMN2zr9aq/E55+/QwvFChXbvKF2ycUnbH1VPAcl9Bbd8XAkmkJ1SSgPaL2fGsInptYHRvwdB04t89/1O/w1cDnyilFU="
+LINE_TOKEN = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN")
 SPREADSHEET_ID = "1wfEbdMSwV4bUJzgMwnrWpwwrAsWb3cwzZv-qeA27h1w"
 
 TAIWAN_LOCATIONS = {
