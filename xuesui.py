@@ -71,10 +71,16 @@ def is_snow_tunnel_vd(vd):
 
 
 def direction_of(vd):
-    s = " ".join(str(vd.get(k, "")) for k in ("RoadDirection", "Bearing", "Direction"))
-    if any(k in s for k in ("北", "N")) and "南" not in s:
+    vdid = str(vd.get("VDID", ""))
+    parts = vdid.split("-")
+    if len(parts) >= 3 and parts[2] == "N":
         return "north"
-    if any(k in s for k in ("南", "S")):
+    if len(parts) >= 3 and parts[2] == "S":
+        return "south"
+    s = " ".join(str(vd.get(k, "")) for k in ("RoadDirection", "Bearing", "Direction"))
+    if "北" in s:
+        return "north"
+    if "南" in s:
         return "south"
     return None
 
@@ -125,6 +131,9 @@ def from_tdx(direction, discover=False):
                 v.get("PositionLat"), v.get("PositionLon"))
     want = {str(v.get("VDID")): direction_of(v) for v in basics}
     lives = tdx_get(token, VD_LIVE_PATHS)
+    if discover:
+        sample = next((r for r in lives if str(r.get("VDID", "")) in want), None)
+        log("Live樣本", sample)
     pairs = []
     for rec in lives:
         vdid = str(rec.get("VDID", ""))
